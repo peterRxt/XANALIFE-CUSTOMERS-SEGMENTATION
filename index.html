@@ -1,0 +1,2377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XanaPlus Sales Analytics Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --light-bg: #f8f9fa;
+            --dark-bg: #212529;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+        
+        .upload-area {
+            border: 3px dashed #4361ee;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: rgba(67, 97, 238, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .upload-area i {
+            font-size: 60px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .file-name {
+            background-color: #e9ecef;
+            border-radius: 5px;
+            padding: 8px 15px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: #4cc9f0;
+            border-color: #4cc9f0;
+            padding: 10px 25px;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .table thead th {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+        }
+        
+        .table tbody td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .stat-card {
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            color: white;
+        }
+        
+        .stat-card h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .stat-card-1 {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+        }
+        
+        .stat-card-2 {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+        }
+        
+        .stat-card-3 {
+            background: linear-gradient(135deg, #f72585, #b5179e);
+        }
+        
+        .stat-card-4 {
+            background: linear-gradient(135deg, #7209b7, #560bad);
+        }
+        
+        .report-section {
+            display: none;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            background-color: #dae0e5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(67, 97, 238, 0.2);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        footer {
+            background-color: var(--dark-bg);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .export-btn {
+            margin-left: 10px;
+        }
+        
+        /* Highlighting styles */
+        .best-customer {
+            background-color: rgba(76, 201, 240, 0.2) !important;
+            border-left: 4px solid #4cc9f0 !important;
+        }
+        
+        .most-regular {
+            background-color: rgba(114, 9, 183, 0.2) !important;
+            border-left: 4px solid #7209b7 !important;
+        }
+        
+        .inactive-customer {
+            background-color: rgba(247, 37, 133, 0.2) !important;
+            border-left: 4px solid #f72585 !important;
+        }
+        
+        .month-table th {
+            background-color: #3a0ca3 !important;
+        }
+        
+        .customer-type-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .xanaplus-badge {
+            background-color: #4361ee;
+            color: white;
+        }
+        
+        .walkin-badge {
+            background-color: #f72585;
+            color: white;
+        }
+        
+        .registered-badge {
+            background-color: #4cc9f0;
+            color: white;
+        }
+        
+        .currency {
+            font-weight: 600;
+        }
+        
+        .percentage-badge {
+            background-color: #4361ee;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .basket-value {
+            font-weight: 600;
+            color: #3a0ca3;
+        }
+        
+        .accuracy-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .mismatch-alert {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .stat-card h2 {
+                font-size: 1.8rem;
+            }
+            
+            .tab-btn {
+                display: block;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>XanaPlus Sales Analytics Pro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#upload-section">Upload Data</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#reports-section">Reports</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#accuracy-section">Data Accuracy</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#executive-section">Executive Summary</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container my-5">
+        <!-- Upload Section -->
+        <section id="upload-section">
+            <div class="row mb-5">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Excel Files</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Customer Segmentation Logic:</strong><br>
+                                1. <strong>XanaPlus Members:</strong> From XanaPlus members file<br>
+                                2. <strong>Walk-in Customers:</strong> Sales with 'walkin' in customer_name<br>
+                                3. <strong>Registered Non-XanaPlus:</strong> Sales with names NOT in XanaPlus file and NOT walkin
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="upload-area" id="customer-upload-area">
+                                        <i class="fas fa-users"></i>
+                                        <h4>XanaPlus Members File</h4>
+                                        <p>Upload Excel file with columns: Date of Registration, XanaPlus Customer Name, PhoneNumber</p>
+                                        <input type="file" id="customer-file" accept=".xlsx, .xls, .csv" class="d-none">
+                                        <div id="customer-file-name" class="file-name">No file selected</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="upload-area" id="sales-upload-area">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <h4>Sales Data File</h4>
+                                        <p>Upload Excel file with columns: sale_id, product, customer_name, service_point, station, invoice_no, qty, user, status, price, amount, date, category, parent_category, tax_category, payment_mode, unit_cost</p>
+                                        <input type="file" id="sales-file" accept=".xlsx, .xls, .csv" class="d-none">
+                                        <div id="sales-file-name" class="file-name">No file selected</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-3">
+                                <div class="col-12 text-center">
+                                    <button id="process-btn" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-cogs me-2"></i>Process Data & Generate Reports
+                                    </button>
+                                    <button id="validate-btn" class="btn btn-warning btn-lg ms-3">
+                                        <i class="fas fa-check-circle me-2"></i>Validate Data Accuracy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <h4>Processing your data...</h4>
+            <p>This may take a moment depending on file size</p>
+            <div id="processing-details" class="mt-3"></div>
+        </div>
+
+        <!-- Data Accuracy Section -->
+        <div id="accuracy-section" class="report-section mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-search me-2"></i>Data Accuracy & Matching Report</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">XanaPlus Matches</h5>
+                                            <div class="display-4" id="xanaplus-matches">0</div>
+                                            <p class="text-muted">Matched XanaPlus sales</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Walk-in Sales</h5>
+                                            <div class="display-4" id="walkin-count">0</div>
+                                            <p class="text-muted">Identified walk-in transactions</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Registered Non-XanaPlus</h5>
+                                            <div class="display-4" id="non-xanaplus-count">0</div>
+                                            <p class="text-muted">Registered but non-XanaPlus</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title">Total Sales</h5>
+                                            <div class="display-4" id="total-sales-count">0</div>
+                                            <p class="text-muted">All transactions processed</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="mismatch-alerts" class="mt-4"></div>
+                            
+                            <div class="table-responsive mt-4">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Customer Name</th>
+                                            <th>Customer Type</th>
+                                            <th>Sales Count</th>
+                                            <th>Total Amount</th>
+                                            <th>First Purchase</th>
+                                            <th>Last Purchase</th>
+                                            <th>Match Confidence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matching-details">
+                                        <!-- Matching details will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div id="stats-section" class="row mb-5 report-section">
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card stat-card-1">
+                    <h2 id="total-sales">KSh 0</h2>
+                    <p>Total Sales</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card stat-card-2">
+                    <h2 id="xanaplus-percentage">0%</h2>
+                    <p>XanaPlus Sales Share</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card stat-card-3">
+                    <h2 id="walkin-percentage">0%</h2>
+                    <p>Walk-in Sales Share</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-4">
+                <div class="stat-card stat-card-4">
+                    <h2 id="non-xanaplus-percentage">0%</h2>
+                    <p>Non-XanaPlus Sales Share</p>
+                </div>
+            </div>
+            
+            <!-- Basket Values -->
+            <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">XanaPlus Basket Value</h5>
+                        <h3 class="basket-value" id="xanaplus-basket">KSh 0</h3>
+                        <p class="text-muted">Average per transaction</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Walk-in Basket Value</h5>
+                        <h3 class="basket-value" id="walkin-basket">KSh 0</h3>
+                        <p class="text-muted">Average per transaction</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6 mb-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Non-XanaPlus Basket Value</h5>
+                        <h3 class="basket-value" id="non-xanaplus-basket">KSh 0</h3>
+                        <p class="text-muted">Average per transaction</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Executive Summary Section -->
+        <section id="executive-section" class="report-section mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Executive Summary</h4>
+                            <button id="export-executive" class="btn btn-success export-btn">
+                                <i class="fas fa-file-excel me-2"></i>Export Executive Summary
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5><i class="fas fa-chart-bar me-2"></i>Sales Performance</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td>Total Sales Revenue:</td>
+                                            <td class="text-end fw-bold" id="exec-total-sales">KSh 0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>XanaPlus Member Revenue:</td>
+                                            <td class="text-end" id="exec-xanaplus-sales">KSh 0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Walk-in Customer Revenue:</td>
+                                            <td class="text-end" id="exec-walkin-sales">KSh 0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Registered Non-XanaPlus Revenue:</td>
+                                            <td class="text-end" id="exec-non-xanaplus-sales">KSh 0</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5><i class="fas fa-users me-2"></i>Customer Insights</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <td>Total XanaPlus Members:</td>
+                                            <td class="text-end" id="exec-total-members">0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Active XanaPlus Members:</td>
+                                            <td class="text-end" id="exec-active-members">0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Average Basket Value (XanaPlus):</td>
+                                            <td class="text-end" id="exec-xanaplus-avg-basket">KSh 0</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Best Customer Revenue:</td>
+                                            <td class="text-end" id="exec-best-customer-revenue">KSh 0</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5><i class="fas fa-lightbulb me-2"></i>Key Performance Indicators</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr class="table-primary">
+                                                    <th>KPI</th>
+                                                    <th>Value</th>
+                                                    <th>Target</th>
+                                                    <th>Status</th>
+                                                    <th>Insight</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="kpi-table">
+                                                <!-- KPIs will be populated here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="revenueDistributionChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="customerTypeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="basketValueChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <canvas id="monthlyTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Tabs -->
+        <section id="reports-section" class="report-section">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex flex-wrap">
+                        <button class="tab-btn active" data-report="xanaplus-report">XanaPlus Members Sales</button>
+                        <button class="tab-btn" data-report="walkin-report">Walk-in Customers</button>
+                        <button class="tab-btn" data-report="non-xanaplus-report">Registered Non-XanaPlus</button>
+                        <button class="tab-btn" data-report="comprehensive-report">Comprehensive Report</button>
+                        <button class="tab-btn" data-report="monthly-report">Monthly Analysis</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- XanaPlus Members Report -->
+            <div id="xanaplus-report" class="report-content">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0"><i class="fas fa-user-check me-2"></i>XanaPlus Members Sales Report</h4>
+                                <button id="export-xanaplus" class="btn btn-success export-btn">
+                                    <i class="fas fa-file-excel me-2"></i>Export with Executive Summary
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="xanaplus-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Rank</th>
+                                                <th>Customer Name</th>
+                                                <th>Phone Number</th>
+                                                <th>Registration Date</th>
+                                                <th>Total Purchases</th>
+                                                <th>Total Amount</th>
+                                                <th>Average Sale</th>
+                                                <th>Last Purchase</th>
+                                                <th>Days Since Last Visit</th>
+                                                <th>Customer Tier</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="xanaplus-table-body">
+                                            <!-- Data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Walk-in Customers Report -->
+            <div id="walkin-report" class="report-content" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0"><i class="fas fa-walking me-2"></i>Walk-in Customers Report</h4>
+                                <button id="export-walkin" class="btn btn-success export-btn">
+                                    <i class="fas fa-file-excel me-2"></i>Export with Executive Summary
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="walkin-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Sale ID</th>
+                                                <th>Customer Name</th>
+                                                <th>Product</th>
+                                                <th>Quantity</th>
+                                                <th>Amount</th>
+                                                <th>Date</th>
+                                                <th>Payment Mode</th>
+                                                <th>Time of Day</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="walkin-table-body">
+                                            <!-- Data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registered Non-XanaPlus Report -->
+            <div id="non-xanaplus-report" class="report-content" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0"><i class="fas fa-user-times me-2"></i>Registered Members (Non-XanaPlus) Report</h4>
+                                <button id="export-non-xanaplus" class="btn btn-success export-btn">
+                                    <i class="fas fa-file-excel me-2"></i>Export with Executive Summary
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="non-xanaplus-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Customer Name</th>
+                                                <th>Total Purchases</th>
+                                                <th>Total Amount</th>
+                                                <th>Average Sale</th>
+                                                <th>First Purchase</th>
+                                                <th>Last Purchase</th>
+                                                <th>Days Since Last Visit</th>
+                                                <th>Potential XanaPlus Upgrade</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="non-xanaplus-table-body">
+                                            <!-- Data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comprehensive Report -->
+            <div id="comprehensive-report" class="report-content" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0"><i class="fas fa-file-alt me-2"></i>Comprehensive Sales Report</h4>
+                                <button id="export-comprehensive" class="btn btn-success export-btn">
+                                    <i class="fas fa-file-excel me-2"></i>Export All with Executive Summary
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="comprehensive-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Customer Type</th>
+                                                <th>Customer Name</th>
+                                                <th>Phone</th>
+                                                <th>Registration Date</th>
+                                                <th>Total Purchases</th>
+                                                <th>Total Amount</th>
+                                                <th>Avg. Sale</th>
+                                                <th>First Purchase</th>
+                                                <th>Last Purchase</th>
+                                                <th>Customer Lifetime (Days)</th>
+                                                <th>Avg. Days Between Visits</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="comprehensive-table-body">
+                                            <!-- Data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Analysis Report -->
+            <div id="monthly-report" class="report-content" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Month-on-Month Sales Analysis</h4>
+                                <button id="export-monthly" class="btn btn-success export-btn">
+                                    <i class="fas fa-file-excel me-2"></i>Export with Executive Summary
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover month-table" id="monthly-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Month</th>
+                                                <th>XanaPlus Sales</th>
+                                                <th>Walk-in Sales</th>
+                                                <th>Non-XanaPlus Sales</th>
+                                                <th>Total Sales</th>
+                                                <th>XanaPlus %</th>
+                                                <th>Walk-in %</th>
+                                                <th>Non-XanaPlus %</th>
+                                                <th>Month-over-Month Growth</th>
+                                                <th>Trend</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="monthly-table-body">
+                                            <!-- Data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 XanaPlus Sales Analytics Pro. All rights reserved.</p>
+            <p class="mb-0">Enhanced accuracy with VLOOKUP-style matching and executive reporting</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let customerData = [];
+        let salesData = [];
+        let processedData = {
+            xanaplusMembers: [],
+            walkinCustomers: [],
+            nonXanaplusRegistered: [],
+            monthlyData: [],
+            insights: {},
+            executiveSummary: {}
+        };
+        
+        // Chart instances
+        let revenueDistributionChart = null;
+        let customerTypeChart = null;
+        let basketValueChart = null;
+        let monthlyTrendChart = null;
+        
+        // DOM Elements
+        const customerUploadArea = document.getElementById('customer-upload-area');
+        const salesUploadArea = document.getElementById('sales-upload-area');
+        const customerFileInput = document.getElementById('customer-file');
+        const salesFileInput = document.getElementById('sales-file');
+        const customerFileName = document.getElementById('customer-file-name');
+        const salesFileName = document.getElementById('sales-file-name');
+        const processBtn = document.getElementById('process-btn');
+        const validateBtn = document.getElementById('validate-btn');
+        const loadingIndicator = document.getElementById('loading');
+        const processingDetails = document.getElementById('processing-details');
+        const accuracySection = document.getElementById('accuracy-section');
+        const statsSection = document.getElementById('stats-section');
+        const reportsSection = document.getElementById('reports-section');
+        const executiveSection = document.getElementById('executive-section');
+        
+        // Event Listeners
+        customerUploadArea.addEventListener('click', () => customerFileInput.click());
+        salesUploadArea.addEventListener('click', () => salesFileInput.click());
+        
+        customerFileInput.addEventListener('change', function(e) {
+            if (this.files.length > 0) {
+                customerFileName.textContent = this.files[0].name;
+                customerFileName.style.backgroundColor = '#d4edda';
+            }
+        });
+        
+        salesFileInput.addEventListener('change', function(e) {
+            if (this.files.length > 0) {
+                salesFileName.textContent = this.files[0].name;
+                salesFileName.style.backgroundColor = '#d4edda';
+            }
+        });
+        
+        processBtn.addEventListener('click', processFiles);
+        validateBtn.addEventListener('click', validateDataAccuracy);
+        
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Update active tab
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding report
+                const reportId = this.getAttribute('data-report');
+                document.querySelectorAll('.report-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+                document.getElementById(reportId).style.display = 'block';
+            });
+        });
+        
+        // Export buttons
+        document.getElementById('export-xanaplus').addEventListener('click', () => exportToExcel('xanaplus'));
+        document.getElementById('export-walkin').addEventListener('click', () => exportToExcel('walkin'));
+        document.getElementById('export-non-xanaplus').addEventListener('click', () => exportToExcel('non-xanaplus'));
+        document.getElementById('export-comprehensive').addEventListener('click', () => exportToExcel('comprehensive'));
+        document.getElementById('export-monthly').addEventListener('click', () => exportToExcel('monthly'));
+        document.getElementById('export-executive').addEventListener('click', () => exportToExcel('executive'));
+        
+        // Main processing function
+        async function processFiles() {
+            // Validate files
+            if (!customerFileInput.files.length || !salesFileInput.files.length) {
+                alert('Please upload both Excel files before processing.');
+                return;
+            }
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            processBtn.disabled = true;
+            validateBtn.disabled = true;
+            
+            try {
+                // Update processing status
+                updateProcessingStatus('Reading customer file...');
+                
+                // Read and parse Excel files
+                customerData = await readExcelFile(customerFileInput.files[0]);
+                updateProcessingStatus('Reading sales file...');
+                salesData = await readExcelFile(salesFileInput.files[0]);
+                
+                updateProcessingStatus('Preprocessing data...');
+                // Preprocess data
+                preprocessData();
+                
+                updateProcessingStatus('Segmenting customers...');
+                // Process data with corrected segmentation logic
+                processCustomerSegmentation();
+                
+                updateProcessingStatus('Calculating statistics...');
+                // Display reports
+                displayReports();
+                
+                updateProcessingStatus('Generating monthly analysis...');
+                // Generate monthly analysis
+                generateMonthlyAnalysis();
+                
+                updateProcessingStatus('Creating executive summary...');
+                // Calculate and display insights
+                calculateInsights();
+                generateExecutiveSummary();
+                
+                updateProcessingStatus('Generating charts...');
+                // Generate charts
+                generateCharts();
+                
+                // Show all sections
+                accuracySection.style.display = 'block';
+                statsSection.style.display = 'block';
+                reportsSection.style.display = 'block';
+                executiveSection.style.display = 'block';
+                
+                // Update accuracy metrics
+                updateAccuracyMetrics();
+                
+                // Scroll to reports
+                document.getElementById('executive-section').scrollIntoView({ behavior: 'smooth' });
+                
+                updateProcessingStatus('Processing complete!');
+                
+            } catch (error) {
+                console.error('Error processing files:', error);
+                alert('Error processing files. Please check the console for details.');
+            } finally {
+                // Hide loading indicator
+                setTimeout(() => {
+                    loadingIndicator.style.display = 'none';
+                    processBtn.disabled = false;
+                    validateBtn.disabled = false;
+                }, 1000);
+            }
+        }
+        
+        // Validate data accuracy
+        function validateDataAccuracy() {
+            if (customerData.length === 0 || salesData.length === 0) {
+                alert('Please process files first before validating.');
+                return;
+            }
+            
+            // Show accuracy section
+            accuracySection.style.display = 'block';
+            accuracySection.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Update processing status
+        function updateProcessingStatus(message) {
+            if (processingDetails) {
+                processingDetails.innerHTML = `<div class="alert alert-info">${message}</div>`;
+            }
+        }
+        
+        // Read Excel file using SheetJS
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        
+                        // Get first sheet
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        
+                        // Convert to JSON
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                        
+                        resolve(jsonData);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                
+                reader.onerror = function(e) {
+                    reject(new Error('Failed to read file'));
+                };
+                
+                reader.readAsArrayBuffer(file);
+            });
+        }
+        
+        // Preprocess data
+        function preprocessData() {
+            // Normalize XanaPlus customer data
+            customerData = customerData.map(customer => {
+                // Get customer name from various possible column names
+                const customerName = customer['XanaPlus Customer Name'] || 
+                                   customer['Customer Name'] || 
+                                   customer['customer_name'] ||
+                                   customer['Name'] ||
+                                   '';
+                
+                return {
+                    originalName: customerName,
+                    normalizedName: normalizeName(customerName),
+                    phone: customer['PhoneNumber'] || 
+                           customer['Phone Number'] || 
+                           customer['phone'] ||
+                           customer['Phone'] ||
+                           '',
+                    registrationDate: parseDate(customer['Date of Registration'] || 
+                                               customer['Registration Date'] ||
+                                               customer['date'] ||
+                                               ''),
+                    rawData: customer
+                };
+            });
+            
+            // Normalize sales data
+            salesData = salesData.map(sale => {
+                const customerName = sale.customer_name || sale.customer || '';
+                const amount = parseFloat(sale.amount) || 0;
+                const qty = parseInt(sale.qty) || 0;
+                const dateObj = parseDate(sale.date);
+                
+                return {
+                    ...sale,
+                    originalCustomerName: customerName,
+                    normalizedCustomerName: normalizeName(customerName),
+                    amount: amount,
+                    qty: qty,
+                    date: sale.date || '',
+                    dateObj: dateObj,
+                    product: sale.product || '',
+                    saleId: sale.sale_id || sale.id || '',
+                    paymentMode: sale.payment_mode || sale.payment || ''
+                };
+            });
+        }
+        
+        // Normalize name for matching
+        function normalizeName(name) {
+            if (!name || typeof name !== 'string') return '';
+            
+            let normalized = name.toString().trim().toLowerCase();
+            
+            // Remove extra spaces
+            normalized = normalized.replace(/\s+/g, ' ').trim();
+            
+            // Remove special characters but keep letters, numbers, and spaces
+            normalized = normalized.replace(/[^\w\s]/g, '');
+            
+            return normalized;
+        }
+        
+        // Check if customer is walk-in
+        function isWalkinCustomer(customerName) {
+            if (!customerName) return true;
+            
+            const lowerName = customerName.toLowerCase();
+            return lowerName.includes('walkin') || 
+                   lowerName.includes('walking') ||
+                   lowerName.includes('walk-in') ||
+                   lowerName === '' || 
+                   lowerName === 'n/a' ||
+                   lowerName === 'unknown' ||
+                   lowerName === 'customer' ||
+                   lowerName === 'guest';
+        }
+        
+        // CORRECTED CUSTOMER SEGMENTATION LOGIC
+        function processCustomerSegmentation() {
+            // Reset processed data
+            processedData = {
+                xanaplusMembers: [],
+                walkinCustomers: [],
+                nonXanaplusRegistered: [],
+                monthlyData: [],
+                insights: {},
+                executiveSummary: {}
+            };
+            
+            // Create a map of XanaPlus members for quick lookup
+            const xanaplusMap = new Map();
+            customerData.forEach(customer => {
+                if (customer.normalizedName) {
+                    xanaplusMap.set(customer.normalizedName, customer);
+                }
+            });
+            
+            // Group sales by customer for analysis
+            const salesByCustomer = new Map();
+            
+            // First pass: Categorize each sale
+            salesData.forEach(sale => {
+                const normalizedName = sale.normalizedCustomerName;
+                const isWalkin = isWalkinCustomer(sale.originalCustomerName);
+                
+                // Determine customer type
+                let customerType = '';
+                let matchedXanaplusCustomer = null;
+                
+                if (isWalkin) {
+                    customerType = 'walkin';
+                } else if (xanaplusMap.has(normalizedName)) {
+                    customerType = 'xanaplus';
+                    matchedXanaplusCustomer = xanaplusMap.get(normalizedName);
+                } else {
+                    customerType = 'registered';
+                }
+                
+                // Group by customer for analysis
+                if (customerType !== 'walkin') {
+                    if (!salesByCustomer.has(normalizedName)) {
+                        salesByCustomer.set(normalizedName, {
+                            originalName: sale.originalCustomerName,
+                            normalizedName: normalizedName,
+                            customerType: customerType,
+                            totalAmount: 0,
+                            totalPurchases: 0,
+                            sales: [],
+                            firstPurchaseDate: sale.dateObj,
+                            lastPurchaseDate: sale.dateObj,
+                            purchaseDates: [],
+                            matchedXanaplusCustomer: matchedXanaplusCustomer
+                        });
+                    }
+                    
+                    const customerData = salesByCustomer.get(normalizedName);
+                    customerData.totalAmount += sale.amount;
+                    customerData.totalPurchases++;
+                    customerData.sales.push(sale);
+                    
+                    if (sale.dateObj) {
+                        customerData.purchaseDates.push(sale.dateObj);
+                        
+                        if (!customerData.firstPurchaseDate || sale.dateObj < customerData.firstPurchaseDate) {
+                            customerData.firstPurchaseDate = sale.dateObj;
+                        }
+                        
+                        if (!customerData.lastPurchaseDate || sale.dateObj > customerData.lastPurchaseDate) {
+                            customerData.lastPurchaseDate = sale.dateObj;
+                        }
+                    }
+                } else {
+                    // Walk-in customer - treat each sale separately
+                    processedData.walkinCustomers.push(sale);
+                }
+            });
+            
+            // Process each customer group
+            salesByCustomer.forEach((customer, key) => {
+                // Calculate metrics
+                const avgDaysBetweenVisits = calculateAvgDaysBetweenVisits(customer.purchaseDates);
+                const daysSinceLastVisit = customer.lastPurchaseDate ? 
+                    Math.ceil((new Date() - customer.lastPurchaseDate) / (1000 * 60 * 60 * 24)) : 0;
+                const customerLifetime = customer.firstPurchaseDate && customer.lastPurchaseDate ?
+                    Math.ceil((customer.lastPurchaseDate - customer.firstPurchaseDate) / (1000 * 60 * 60 * 24)) : 0;
+                
+                const customerReport = {
+                    name: customer.originalName,
+                    normalizedName: customer.normalizedName,
+                    phone: customer.customerType === 'xanaplus' && customer.matchedXanaplusCustomer ? 
+                          customer.matchedXanaplusCustomer.phone : 'N/A',
+                    registrationDate: customer.customerType === 'xanaplus' && customer.matchedXanaplusCustomer ?
+                                     customer.matchedXanaplusCustomer.registrationDate : null,
+                    registrationDateStr: customer.customerType === 'xanaplus' && customer.matchedXanaplusCustomer ?
+                                       formatDate(customer.matchedXanaplusCustomer.registrationDate) : 'N/A',
+                    customerType: customer.customerType,
+                    totalAmount: customer.totalAmount,
+                    totalPurchases: customer.totalPurchases,
+                    averageSale: customer.totalPurchases > 0 ? 
+                                customer.totalAmount / customer.totalPurchases : 0,
+                    firstPurchaseDate: customer.firstPurchaseDate,
+                    lastPurchaseDate: customer.lastPurchaseDate,
+                    lastPurchaseDateStr: customer.lastPurchaseDate ? 
+                                        formatDate(customer.lastPurchaseDate) : 'N/A',
+                    firstPurchaseDateStr: customer.firstPurchaseDate ? 
+                                         formatDate(customer.firstPurchaseDate) : 'N/A',
+                    daysSinceLastVisit: daysSinceLastVisit,
+                    avgDaysBetweenVisits: avgDaysBetweenVisits,
+                    customerLifetime: customerLifetime,
+                    sales: customer.sales,
+                    purchaseDates: customer.purchaseDates
+                };
+                
+                // Add to appropriate array
+                if (customer.customerType === 'xanaplus') {
+                    processedData.xanaplusMembers.push(customerReport);
+                } else {
+                    processedData.nonXanaplusRegistered.push(customerReport);
+                }
+            });
+            
+            // Sort XanaPlus members by total amount (descending)
+            processedData.xanaplusMembers.sort((a, b) => b.totalAmount - a.totalAmount);
+            
+            // Sort non-XanaPlus registered by total amount (descending)
+            processedData.nonXanaplusRegistered.sort((a, b) => b.totalAmount - a.totalAmount);
+            
+            // Calculate statistics
+            updateStatistics();
+        }
+        
+        // Calculate average days between visits
+        function calculateAvgDaysBetweenVisits(dates) {
+            if (!dates || dates.length < 2) return 0;
+            
+            const sortedDates = [...dates].sort((a, b) => a - b);
+            let totalDays = 0;
+            
+            for (let i = 1; i < sortedDates.length; i++) {
+                const diffTime = Math.abs(sortedDates[i] - sortedDates[i-1]);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                totalDays += diffDays;
+            }
+            
+            return Math.round(totalDays / (sortedDates.length - 1));
+        }
+        
+        // Update statistics display
+        function updateStatistics() {
+            // Calculate totals
+            const xanaplusTotal = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalAmount, 0);
+            const nonXanaplusTotal = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalAmount, 0);
+            const walkinTotal = processedData.walkinCustomers.reduce((sum, sale) => sum + sale.amount, 0);
+            const totalSales = xanaplusTotal + nonXanaplusTotal + walkinTotal;
+            
+            // Calculate percentages
+            const xanaplusPercentage = totalSales > 0 ? (xanaplusTotal / totalSales * 100).toFixed(1) : 0;
+            const walkinPercentage = totalSales > 0 ? (walkinTotal / totalSales * 100).toFixed(1) : 0;
+            const nonXanaplusPercentage = totalSales > 0 ? (nonXanaplusTotal / totalSales * 100).toFixed(1) : 0;
+            
+            // Calculate basket values
+            const xanaplusTransactions = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalPurchases, 0);
+            const walkinTransactions = processedData.walkinCustomers.length;
+            const nonXanaplusTransactions = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalPurchases, 0);
+            
+            const xanaplusBasket = xanaplusTransactions > 0 ? xanaplusTotal / xanaplusTransactions : 0;
+            const walkinBasket = walkinTransactions > 0 ? walkinTotal / walkinTransactions : 0;
+            const nonXanaplusBasket = nonXanaplusTransactions > 0 ? nonXanaplusTotal / nonXanaplusTransactions : 0;
+            
+            // Update display
+            document.getElementById('total-sales').textContent = formatCurrency(totalSales);
+            document.getElementById('xanaplus-percentage').textContent = `${xanaplusPercentage}%`;
+            document.getElementById('walkin-percentage').textContent = `${walkinPercentage}%`;
+            document.getElementById('non-xanaplus-percentage').textContent = `${nonXanaplusPercentage}%`;
+            
+            document.getElementById('xanaplus-basket').textContent = formatCurrency(xanaplusBasket);
+            document.getElementById('walkin-basket').textContent = formatCurrency(walkinBasket);
+            document.getElementById('non-xanaplus-basket').textContent = formatCurrency(nonXanaplusBasket);
+        }
+        
+        // Update accuracy metrics
+        function updateAccuracyMetrics() {
+            const xanaplusMatches = processedData.xanaplusMembers.length;
+            const walkinCount = processedData.walkinCustomers.length;
+            const nonXanaplusCount = processedData.nonXanaplusRegistered.length;
+            const totalSalesCount = xanaplusMatches + walkinCount + nonXanaplusCount;
+            
+            document.getElementById('xanaplus-matches').textContent = xanaplusMatches;
+            document.getElementById('walkin-count').textContent = walkinCount;
+            document.getElementById('non-xanaplus-count').textContent = nonXanaplusCount;
+            document.getElementById('total-sales-count').textContent = totalSalesCount;
+            
+            // Display matching details
+            const matchingDetailsTable = document.getElementById('matching-details');
+            matchingDetailsTable.innerHTML = '';
+            
+            // Show top customers from each category
+            const topXanaplus = processedData.xanaplusMembers.slice(0, 5);
+            const topNonXanaplus = processedData.nonXanaplusRegistered.slice(0, 5);
+            const topWalkin = processedData.walkinCustomers.slice(0, 5);
+            
+            // Add XanaPlus members
+            topXanaplus.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td><span class="customer-type-badge xanaplus-badge">XanaPlus Member</span></td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td>${member.firstPurchaseDateStr}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td><span class="badge bg-success">100%</span></td>
+                `;
+                matchingDetailsTable.appendChild(row);
+            });
+            
+            // Add non-XanaPlus registered
+            topNonXanaplus.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td><span class="customer-type-badge registered-badge">Registered Non-XanaPlus</span></td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td>${member.firstPurchaseDateStr}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td><span class="badge bg-info">N/A</span></td>
+                `;
+                matchingDetailsTable.appendChild(row);
+            });
+            
+            // Add walk-in samples
+            topWalkin.forEach(sale => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${sale.originalCustomerName}</td>
+                    <td><span class="customer-type-badge walkin-badge">Walk-in Customer</span></td>
+                    <td>1</td>
+                    <td class="currency">${formatCurrency(sale.amount)}</td>
+                    <td>${sale.date}</td>
+                    <td>${sale.date}</td>
+                    <td><span class="badge bg-secondary">Walk-in</span></td>
+                `;
+                matchingDetailsTable.appendChild(row);
+            });
+        }
+        
+        // Display reports in tables
+        function displayReports() {
+            // XanaPlus Members table
+            const xanaplusTableBody = document.getElementById('xanaplus-table-body');
+            xanaplusTableBody.innerHTML = '';
+            
+            processedData.xanaplusMembers.forEach((member, index) => {
+                const row = document.createElement('tr');
+                let rowClass = '';
+                let tier = '';
+                
+                // Determine customer tier
+                if (member.totalAmount > 100000) tier = 'Platinum';
+                else if (member.totalAmount > 50000) tier = 'Gold';
+                else if (member.totalAmount > 10000) tier = 'Silver';
+                else tier = 'Bronze';
+                
+                row.innerHTML = `
+                    <td><span class="badge ${index < 3 ? 'bg-warning' : 'bg-secondary'}">${index + 1}</span></td>
+                    <td>${member.name}</td>
+                    <td>${member.phone}</td>
+                    <td>${member.registrationDateStr}</td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td class="currency">${formatCurrency(member.averageSale)}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td><span class="badge ${member.daysSinceLastVisit > 60 ? 'bg-danger' : member.daysSinceLastVisit > 30 ? 'bg-warning' : 'bg-success'}">${member.daysSinceLastVisit} days</span></td>
+                    <td><span class="badge ${tier === 'Platinum' ? 'bg-dark' : tier === 'Gold' ? 'bg-warning' : tier === 'Silver' ? 'bg-secondary' : 'bg-info'}">${tier}</span></td>
+                `;
+                xanaplusTableBody.appendChild(row);
+            });
+            
+            // Walk-in customers table
+            const walkinTableBody = document.getElementById('walkin-table-body');
+            walkinTableBody.innerHTML = '';
+            
+            processedData.walkinCustomers.forEach((sale, index) => {
+                const timeOfDay = sale.date ? getTimeOfDay(sale.date) : 'Unknown';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${sale.saleId || `WALKIN-${index + 1}`}</td>
+                    <td>${sale.originalCustomerName}</td>
+                    <td>${sale.product}</td>
+                    <td>${sale.qty}</td>
+                    <td class="currency">${formatCurrency(sale.amount)}</td>
+                    <td>${sale.date}</td>
+                    <td>${sale.paymentMode}</td>
+                    <td><span class="badge ${timeOfDay === 'Morning' ? 'bg-info' : timeOfDay === 'Afternoon' ? 'bg-success' : 'bg-dark'}">${timeOfDay}</span></td>
+                `;
+                walkinTableBody.appendChild(row);
+            });
+            
+            // Non-XanaPlus registered table
+            const nonXanaplusTableBody = document.getElementById('non-xanaplus-table-body');
+            nonXanaplusTableBody.innerHTML = '';
+            
+            processedData.nonXanaplusRegistered.forEach((member, index) => {
+                const row = document.createElement('tr');
+                let upgradePotential = 'Low';
+                if (member.totalAmount > 50000) upgradePotential = 'High';
+                else if (member.totalAmount > 10000) upgradePotential = 'Medium';
+                
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td class="currency">${formatCurrency(member.averageSale)}</td>
+                    <td>${member.firstPurchaseDateStr}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td>${member.daysSinceLastVisit} days</td>
+                    <td><span class="badge ${upgradePotential === 'High' ? 'bg-success' : upgradePotential === 'Medium' ? 'bg-warning' : 'bg-secondary'}">${upgradePotential}</span></td>
+                `;
+                nonXanaplusTableBody.appendChild(row);
+            });
+            
+            // Comprehensive table
+            const comprehensiveTableBody = document.getElementById('comprehensive-table-body');
+            comprehensiveTableBody.innerHTML = '';
+            
+            // Add XanaPlus members
+            processedData.xanaplusMembers.forEach(member => {
+                const row = document.createElement('tr');
+                let status = 'Active';
+                if (member.daysSinceLastVisit > 90) status = 'Inactive';
+                else if (member.daysSinceLastVisit > 30) status = 'At Risk';
+                
+                row.innerHTML = `
+                    <td><span class="customer-type-badge xanaplus-badge">XanaPlus</span></td>
+                    <td>${member.name}</td>
+                    <td>${member.phone}</td>
+                    <td>${member.registrationDateStr}</td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td class="currency">${formatCurrency(member.averageSale)}</td>
+                    <td>${member.firstPurchaseDateStr}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td>${member.customerLifetime} days</td>
+                    <td>${member.avgDaysBetweenVisits} days</td>
+                    <td><span class="badge ${status === 'Active' ? 'bg-success' : status === 'At Risk' ? 'bg-warning' : 'bg-danger'}">${status}</span></td>
+                `;
+                comprehensiveTableBody.appendChild(row);
+            });
+            
+            // Add non-XanaPlus registered
+            processedData.nonXanaplusRegistered.forEach(member => {
+                const row = document.createElement('tr');
+                let status = 'Active';
+                if (member.daysSinceLastVisit > 90) status = 'Inactive';
+                else if (member.daysSinceLastVisit > 30) status = 'At Risk';
+                
+                row.innerHTML = `
+                    <td><span class="customer-type-badge registered-badge">Registered</span></td>
+                    <td>${member.name}</td>
+                    <td>${member.phone}</td>
+                    <td>N/A</td>
+                    <td>${member.totalPurchases}</td>
+                    <td class="currency">${formatCurrency(member.totalAmount)}</td>
+                    <td class="currency">${formatCurrency(member.averageSale)}</td>
+                    <td>${member.firstPurchaseDateStr}</td>
+                    <td>${member.lastPurchaseDateStr}</td>
+                    <td>${member.customerLifetime} days</td>
+                    <td>${member.avgDaysBetweenVisits} days</td>
+                    <td><span class="badge ${status === 'Active' ? 'bg-success' : status === 'At Risk' ? 'bg-warning' : 'bg-danger'}">${status}</span></td>
+                `;
+                comprehensiveTableBody.appendChild(row);
+            });
+        }
+        
+        // Generate monthly analysis
+        function generateMonthlyAnalysis() {
+            const monthlySales = new Map();
+            
+            // Process all sales by month
+            [...processedData.xanaplusMembers, ...processedData.nonXanaplusRegistered].forEach(member => {
+                member.sales.forEach(sale => {
+                    if (sale.dateObj) {
+                        const monthYear = getMonthYear(sale.dateObj);
+                        if (!monthlySales.has(monthYear)) {
+                            monthlySales.set(monthYear, {
+                                month: monthYear,
+                                xanaplus: 0,
+                                walkin: 0,
+                                nonXanaplus: 0,
+                                total: 0
+                            });
+                        }
+                        const monthData = monthlySales.get(monthYear);
+                        
+                        if (member.customerType === 'xanaplus') {
+                            monthData.xanaplus += sale.amount;
+                        } else {
+                            monthData.nonXanaplus += sale.amount;
+                        }
+                        monthData.total += sale.amount;
+                    }
+                });
+            });
+            
+            // Process walk-in sales
+            processedData.walkinCustomers.forEach(sale => {
+                if (sale.dateObj) {
+                    const monthYear = getMonthYear(sale.dateObj);
+                    if (!monthlySales.has(monthYear)) {
+                        monthlySales.set(monthYear, {
+                            month: monthYear,
+                            xanaplus: 0,
+                            walkin: 0,
+                            nonXanaplus: 0,
+                            total: 0
+                        });
+                    }
+                    const monthData = monthlySales.get(monthYear);
+                    monthData.walkin += sale.amount;
+                    monthData.total += sale.amount;
+                }
+            });
+            
+            // Convert to array and sort by date
+            const monthlyArray = Array.from(monthlySales.values());
+            monthlyArray.sort((a, b) => {
+                const [aMonth, aYear] = a.month.split(' ');
+                const [bMonth, bYear] = b.month.split(' ');
+                const aDate = new Date(`${aMonth} 1, ${aYear}`);
+                const bDate = new Date(`${bMonth} 1, ${bYear}`);
+                return aDate - bDate;
+            });
+            
+            // Calculate percentages and growth
+            monthlyArray.forEach((month, index) => {
+                month.xanaplusPercentage = month.total > 0 ? ((month.xanaplus / month.total) * 100).toFixed(1) : 0;
+                month.walkinPercentage = month.total > 0 ? ((month.walkin / month.total) * 100).toFixed(1) : 0;
+                month.nonXanaplusPercentage = month.total > 0 ? ((month.nonXanaplus / month.total) * 100).toFixed(1) : 0;
+                
+                // Calculate month-over-month growth
+                if (index > 0) {
+                    const prevMonth = monthlyArray[index - 1];
+                    month.growth = prevMonth.total > 0 ? 
+                        ((month.total - prevMonth.total) / prevMonth.total * 100).toFixed(1) : 0;
+                } else {
+                    month.growth = 0;
+                }
+                
+                // Determine trend
+                month.trend = month.growth > 10 ? '📈 Strong Growth' :
+                             month.growth > 0 ? '↗️ Growing' :
+                             month.growth < -10 ? '📉 Decline' :
+                             month.growth < 0 ? '↘️ Slight Decline' : '➡️ Stable';
+            });
+            
+            processedData.monthlyData = monthlyArray;
+            
+            // Display monthly table
+            const monthlyTableBody = document.getElementById('monthly-table-body');
+            monthlyTableBody.innerHTML = '';
+            
+            monthlyArray.forEach(month => {
+                const row = document.createElement('tr');
+                const growthClass = month.growth > 10 ? 'text-success fw-bold' : 
+                                   month.growth > 0 ? 'text-success' : 
+                                   month.growth < -10 ? 'text-danger fw-bold' : 
+                                   month.growth < 0 ? 'text-danger' : 'text-muted';
+                
+                row.innerHTML = `
+                    <td><strong>${month.month}</strong></td>
+                    <td class="currency">${formatCurrency(month.xanaplus)}</td>
+                    <td class="currency">${formatCurrency(month.walkin)}</td>
+                    <td class="currency">${formatCurrency(month.nonXanaplus)}</td>
+                    <td class="currency"><strong>${formatCurrency(month.total)}</strong></td>
+                    <td><span class="percentage-badge">${month.xanaplusPercentage}%</span></td>
+                    <td><span class="percentage-badge">${month.walkinPercentage}%</span></td>
+                    <td><span class="percentage-badge">${month.nonXanaplusPercentage}%</span></td>
+                    <td class="${growthClass}"><strong>${month.growth > 0 ? '+' : ''}${month.growth}%</strong></td>
+                    <td>${month.trend}</td>
+                `;
+                monthlyTableBody.appendChild(row);
+            });
+        }
+        
+        // Calculate customer insights
+        function calculateInsights() {
+            const insights = {};
+            
+            // Find best customer (highest total sales)
+            const allCustomers = [...processedData.xanaplusMembers, ...processedData.nonXanaplusRegistered];
+            if (allCustomers.length > 0) {
+                insights.bestCustomer = allCustomers.reduce((prev, current) => 
+                    (prev.totalAmount > current.totalAmount) ? prev : current);
+            }
+            
+            // Find most regular customer (most purchases)
+            if (allCustomers.length > 0) {
+                insights.mostRegularCustomer = allCustomers.reduce((prev, current) => 
+                    (prev.totalPurchases > current.totalPurchases) ? prev : current);
+            }
+            
+            // Find most inactive customer (longest gap between visits)
+            if (allCustomers.length > 0) {
+                insights.mostInactiveCustomer = allCustomers.reduce((prev, current) => 
+                    (prev.daysSinceLastVisit > current.daysSinceLastVisit) ? prev : current);
+            }
+            
+            // Find highest potential customer for XanaPlus upgrade
+            if (processedData.nonXanaplusRegistered.length > 0) {
+                insights.upgradePotentialCustomer = processedData.nonXanaplusRegistered
+                    .filter(c => c.totalAmount > 10000)
+                    .sort((a, b) => b.totalAmount - a.totalAmount)[0];
+            }
+            
+            processedData.insights = insights;
+        }
+        
+        // Generate executive summary
+        function generateExecutiveSummary() {
+            const summary = {};
+            
+            // Calculate totals
+            const xanaplusTotal = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalAmount, 0);
+            const nonXanaplusTotal = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalAmount, 0);
+            const walkinTotal = processedData.walkinCustomers.reduce((sum, sale) => sum + sale.amount, 0);
+            const totalSales = xanaplusTotal + nonXanaplusTotal + walkinTotal;
+            
+            // Calculate percentages
+            summary.xanaplusPercentage = totalSales > 0 ? (xanaplusTotal / totalSales * 100).toFixed(1) : 0;
+            summary.walkinPercentage = totalSales > 0 ? (walkinTotal / totalSales * 100).toFixed(1) : 0;
+            summary.nonXanaplusPercentage = totalSales > 0 ? (nonXanaplusTotal / totalSales * 100).toFixed(1) : 0;
+            
+            // Calculate basket values
+            const xanaplusTransactions = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalPurchases, 0);
+            const walkinTransactions = processedData.walkinCustomers.length;
+            const nonXanaplusTransactions = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalPurchases, 0);
+            
+            summary.xanaplusBasket = xanaplusTransactions > 0 ? xanaplusTotal / xanaplusTransactions : 0;
+            summary.walkinBasket = walkinTransactions > 0 ? walkinTotal / walkinTransactions : 0;
+            summary.nonXanaplusBasket = nonXanaplusTransactions > 0 ? nonXanaplusTotal / nonXanaplusTransactions : 0;
+            
+            // Calculate active members
+            const activeXanaplusMembers = processedData.xanaplusMembers.filter(m => m.daysSinceLastVisit <= 30).length;
+            const atRiskMembers = processedData.xanaplusMembers.filter(m => m.daysSinceLastVisit > 30 && m.daysSinceLastVisit <= 90).length;
+            const inactiveMembers = processedData.xanaplusMembers.filter(m => m.daysSinceLastVisit > 90).length;
+            
+            // Update executive summary display
+            document.getElementById('exec-total-sales').textContent = formatCurrency(totalSales);
+            document.getElementById('exec-xanaplus-sales').textContent = formatCurrency(xanaplusTotal);
+            document.getElementById('exec-walkin-sales').textContent = formatCurrency(walkinTotal);
+            document.getElementById('exec-non-xanaplus-sales').textContent = formatCurrency(nonXanaplusTotal);
+            
+            document.getElementById('exec-total-members').textContent = processedData.xanaplusMembers.length;
+            document.getElementById('exec-active-members').textContent = `${activeXanaplusMembers} (${processedData.xanaplusMembers.length > 0 ? Math.round(activeXanaplusMembers / processedData.xanaplusMembers.length * 100) : 0}%)`;
+            document.getElementById('exec-xanaplus-avg-basket').textContent = formatCurrency(summary.xanaplusBasket);
+            document.getElementById('exec-best-customer-revenue').textContent = processedData.insights.bestCustomer ? 
+                formatCurrency(processedData.insights.bestCustomer.totalAmount) : 'KSh 0';
+            
+            // Generate KPIs
+            const kpiTable = document.getElementById('kpi-table');
+            kpiTable.innerHTML = '';
+            
+            const kpis = [
+                {
+                    name: 'XanaPlus Member Retention',
+                    value: `${activeXanaplusMembers}/${processedData.xanaplusMembers.length} active`,
+                    target: '80% active',
+                    status: (activeXanaplusMembers / processedData.xanaplusMembers.length * 100) >= 80 ? '✅ On Target' : '⚠️ Needs Attention',
+                    insight: processedData.xanaplusMembers.length > 0 ? 
+                        `${Math.round(activeXanaplusMembers / processedData.xanaplusMembers.length * 100)}% of members are active` :
+                        'No XanaPlus members data'
+                },
+                {
+                    name: 'Average Basket Value',
+                    value: formatCurrency(summary.xanaplusBasket),
+                    target: 'KSh 5,000+',
+                    status: summary.xanaplusBasket >= 5000 ? '✅ On Target' : '⚠️ Below Target',
+                    insight: `XanaPlus members spend ${formatCurrency(summary.xanaplusBasket)} on average per visit`
+                },
+                {
+                    name: 'Walk-in Conversion Opportunity',
+                    value: formatCurrency(walkinTotal),
+                    target: 'Reduce to <20%',
+                    status: summary.walkinPercentage < 20 ? '✅ On Target' : '⚠️ High',
+                    insight: `${summary.walkinPercentage}% of revenue comes from walk-ins`
+                },
+                {
+                    name: 'Registered Customer Upgrade Potential',
+                    value: processedData.nonXanaplusRegistered.length,
+                    target: 'Convert 30% to XanaPlus',
+                    status: processedData.nonXanaplusRegistered.length > 0 ? '📊 Opportunity' : '✅ No Targets',
+                    insight: `${processedData.nonXanaplusRegistered.length} registered customers could be converted to XanaPlus`
+                }
+            ];
+            
+            kpis.forEach(kpi => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${kpi.name}</td>
+                    <td class="fw-bold">${kpi.value}</td>
+                    <td>${kpi.target}</td>
+                    <td>${kpi.status}</td>
+                    <td>${kpi.insight}</td>
+                `;
+                kpiTable.appendChild(row);
+            });
+            
+            processedData.executiveSummary = summary;
+        }
+        
+        // Generate charts
+        function generateCharts() {
+            // Destroy existing charts
+            if (revenueDistributionChart) revenueDistributionChart.destroy();
+            if (customerTypeChart) customerTypeChart.destroy();
+            if (basketValueChart) basketValueChart.destroy();
+            if (monthlyTrendChart) monthlyTrendChart.destroy();
+            
+            // Data for charts
+            const xanaplusTotal = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalAmount, 0);
+            const nonXanaplusTotal = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalAmount, 0);
+            const walkinTotal = processedData.walkinCustomers.reduce((sum, sale) => sum + sale.amount, 0);
+            
+            const xanaplusCount = processedData.xanaplusMembers.length;
+            const nonXanaplusCount = processedData.nonXanaplusRegistered.length;
+            const walkinCount = processedData.walkinCustomers.length;
+            
+            const xanaplusTransactions = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalPurchases, 0);
+            const walkinTransactions = processedData.walkinCustomers.length;
+            const nonXanaplusTransactions = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalPurchases, 0);
+            
+            const xanaplusBasket = xanaplusTransactions > 0 ? xanaplusTotal / xanaplusTransactions : 0;
+            const walkinBasket = walkinTransactions > 0 ? walkinTotal / walkinTransactions : 0;
+            const nonXanaplusBasket = nonXanaplusTransactions > 0 ? nonXanaplusTotal / nonXanaplusTransactions : 0;
+            
+            // Chart 1: Revenue Distribution
+            const revenueCtx = document.getElementById('revenueDistributionChart').getContext('2d');
+            revenueDistributionChart = new Chart(revenueCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['XanaPlus Members', 'Walk-in Customers', 'Registered Non-XanaPlus'],
+                    datasets: [{
+                        data: [xanaplusTotal, walkinTotal, nonXanaplusTotal],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(247, 37, 133, 0.8)',
+                            'rgba(76, 201, 240, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(247, 37, 133, 1)',
+                            'rgba(76, 201, 240, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Revenue Distribution by Customer Type',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Chart 2: Customer Type Distribution
+            const customerTypeCtx = document.getElementById('customerTypeChart').getContext('2d');
+            customerTypeChart = new Chart(customerTypeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Customer Count', 'Transaction Count'],
+                    datasets: [
+                        {
+                            label: 'XanaPlus Members',
+                            data: [xanaplusCount, xanaplusTransactions],
+                            backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                            borderColor: 'rgba(67, 97, 238, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Walk-in Customers',
+                            data: [walkinCount, walkinTransactions],
+                            backgroundColor: 'rgba(247, 37, 133, 0.7)',
+                            borderColor: 'rgba(247, 37, 133, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Registered Non-XanaPlus',
+                            data: [nonXanaplusCount, nonXanaplusTransactions],
+                            backgroundColor: 'rgba(76, 201, 240, 0.7)',
+                            borderColor: 'rgba(76, 201, 240, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Count'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Customer & Transaction Distribution',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Chart 3: Basket Value Comparison
+            const basketCtx = document.getElementById('basketValueChart').getContext('2d');
+            basketValueChart = new Chart(basketCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['XanaPlus', 'Walk-in', 'Registered Non-XanaPlus'],
+                    datasets: [{
+                        label: 'Average Basket Value (KSh)',
+                        data: [xanaplusBasket, walkinBasket, nonXanaplusBasket],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.7)',
+                            'rgba(247, 37, 133, 0.7)',
+                            'rgba(76, 201, 240, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(247, 37, 133, 1)',
+                            'rgba(76, 201, 240, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Average Basket Value (KSh)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return 'KSh ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Average Basket Value by Customer Type',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Chart 4: Monthly Trend
+            if (processedData.monthlyData.length > 0) {
+                const monthlyCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+                const monthlyLabels = processedData.monthlyData.map(m => m.month);
+                const monthlyXanaplus = processedData.monthlyData.map(m => m.xanaplus);
+                const monthlyWalkin = processedData.monthlyData.map(m => m.walkin);
+                const monthlyNonXanaplus = processedData.monthlyData.map(m => m.nonXanaplus);
+                
+                monthlyTrendChart = new Chart(monthlyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: monthlyLabels,
+                        datasets: [
+                            {
+                                label: 'XanaPlus Sales',
+                                data: monthlyXanaplus,
+                                borderColor: 'rgba(67, 97, 238, 1)',
+                                backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                                borderWidth: 2,
+                                fill: true
+                            },
+                            {
+                                label: 'Walk-in Sales',
+                                data: monthlyWalkin,
+                                borderColor: 'rgba(247, 37, 133, 1)',
+                                backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                                borderWidth: 2,
+                                fill: true
+                            },
+                            {
+                                label: 'Non-XanaPlus Sales',
+                                data: monthlyNonXanaplus,
+                                borderColor: 'rgba(76, 201, 240, 1)',
+                                backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                                borderWidth: 2,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Sales Amount (KSh)'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'KSh ' + (value/1000).toFixed(0) + 'K';
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Monthly Sales Trend by Customer Type',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Export data to Excel with Executive Summary
+        function exportToExcel(type) {
+            let data = [];
+            let fileName = '';
+            let executiveSummaryData = [];
+            
+            // Generate executive summary for all exports
+            const xanaplusTotal = processedData.xanaplusMembers.reduce((sum, member) => sum + member.totalAmount, 0);
+            const nonXanaplusTotal = processedData.nonXanaplusRegistered.reduce((sum, member) => sum + member.totalAmount, 0);
+            const walkinTotal = processedData.walkinCustomers.reduce((sum, sale) => sum + sale.amount, 0);
+            const totalSales = xanaplusTotal + nonXanaplusTotal + walkinTotal;
+            
+            executiveSummaryData = [
+                { 'EXECUTIVE SUMMARY': 'XANAPLUS SALES ANALYTICS REPORT' },
+                { 'EXECUTIVE SUMMARY': '' },
+                { 'EXECUTIVE SUMMARY': 'CUSTOMER SEGMENTATION OVERVIEW' },
+                { 'Customer Type': 'XanaPlus Members', 'Count': processedData.xanaplusMembers.length, 'Revenue': formatCurrency(xanaplusTotal), 'Percentage': totalSales > 0 ? `${(xanaplusTotal / totalSales * 100).toFixed(1)}%` : '0%' },
+                { 'Customer Type': 'Walk-in Customers', 'Count': processedData.walkinCustomers.length, 'Revenue': formatCurrency(walkinTotal), 'Percentage': totalSales > 0 ? `${(walkinTotal / totalSales * 100).toFixed(1)}%` : '0%' },
+                { 'Customer Type': 'Registered Non-XanaPlus', 'Count': processedData.nonXanaplusRegistered.length, 'Revenue': formatCurrency(nonXanaplusTotal), 'Percentage': totalSales > 0 ? `${(nonXanaplusTotal / totalSales * 100).toFixed(1)}%` : '0%' },
+                { 'Customer Type': 'TOTAL', 'Count': processedData.xanaplusMembers.length + processedData.walkinCustomers.length + processedData.nonXanaplusRegistered.length, 'Revenue': formatCurrency(totalSales), 'Percentage': '100%' },
+                { 'EXECUTIVE SUMMARY': '' },
+                { 'EXECUTIVE SUMMARY': 'PERFORMANCE METRICS' },
+                { 'Metric': 'Average Basket Value (XanaPlus)', 'Value': formatCurrency(processedData.executiveSummary.xanaplusBasket || 0) },
+                { 'Metric': 'Average Basket Value (Walk-in)', 'Value': formatCurrency(processedData.executiveSummary.walkinBasket || 0) },
+                { 'Metric': 'Average Basket Value (Non-XanaPlus)', 'Value': formatCurrency(processedData.executiveSummary.nonXanaplusBasket || 0) },
+                { 'Metric': 'Active XanaPlus Members', 'Value': `${processedData.xanaplusMembers.filter(m => m.daysSinceLastVisit <= 30).length}/${processedData.xanaplusMembers.length}` },
+                { 'Metric': 'Best Customer', 'Value': processedData.insights.bestCustomer ? processedData.insights.bestCustomer.name : 'N/A', 'Revenue': processedData.insights.bestCustomer ? formatCurrency(processedData.insights.bestCustomer.totalAmount) : 'KSh 0' },
+                { 'EXECUTIVE SUMMARY': '' },
+                { 'EXECUTIVE SUMMARY': 'RECOMMENDATIONS' },
+                { 'Priority': 'High', 'Recommendation': 'Focus on converting top non-XanaPlus registered customers to XanaPlus membership' },
+                { 'Priority': 'High', 'Recommendation': 'Implement targeted marketing to re-engage inactive XanaPlus members' },
+                { 'Priority': 'Medium', 'Recommendation': 'Create loyalty programs to reduce walk-in customer percentage' },
+                { 'Priority': 'Medium', 'Recommendation': 'Increase basket value through upselling and cross-selling strategies' },
+                { 'EXECUTIVE SUMMARY': '' },
+                { 'EXECUTIVE SUMMARY': `Report Generated: ${new Date().toLocaleString()}` }
+            ];
+            
+            switch(type) {
+                case 'xanaplus':
+                    data = processedData.xanaplusMembers.map((member, index) => ({
+                        'Rank': index + 1,
+                        'Customer Name': member.name,
+                        'Phone Number': member.phone,
+                        'Registration Date': member.registrationDateStr,
+                        'Total Purchases': member.totalPurchases,
+                        'Total Amount (KSh)': member.totalAmount,
+                        'Average Sale (KSh)': member.averageSale,
+                        'First Purchase Date': member.firstPurchaseDateStr,
+                        'Last Purchase Date': member.lastPurchaseDateStr,
+                        'Days Since Last Visit': member.daysSinceLastVisit,
+                        'Average Days Between Visits': member.avgDaysBetweenVisits,
+                        'Customer Status': member.daysSinceLastVisit > 90 ? 'Inactive' : member.daysSinceLastVisit > 30 ? 'At Risk' : 'Active',
+                        'Customer Tier': getCustomerTier(member.totalAmount)
+                    }));
+                    fileName = 'xanaplus_members_detailed_report.xlsx';
+                    break;
+                    
+                case 'walkin':
+                    data = processedData.walkinCustomers.map((sale, index) => ({
+                        'Sale ID': sale.saleId || `WALKIN-${index + 1}`,
+                        'Customer Name': sale.originalCustomerName,
+                        'Product': sale.product,
+                        'Quantity': sale.qty,
+                        'Amount (KSh)': sale.amount,
+                        'Date': sale.date,
+                        'Time of Day': getTimeOfDay(sale.date),
+                        'Payment Mode': sale.paymentMode,
+                        'Service Point': sale.service_point || 'N/A',
+                        'Station': sale.station || 'N/A'
+                    }));
+                    fileName = 'walkin_customers_detailed_report.xlsx';
+                    break;
+                    
+                case 'non-xanaplus':
+                    data = processedData.nonXanaplusRegistered.map((member, index) => ({
+                        'Rank': index + 1,
+                        'Customer Name': member.name,
+                        'Total Purchases': member.totalPurchases,
+                        'Total Amount (KSh)': member.totalAmount,
+                        'Average Sale (KSh)': member.averageSale,
+                        'First Purchase Date': member.firstPurchaseDateStr,
+                        'Last Purchase Date': member.lastPurchaseDateStr,
+                        'Days Since Last Visit': member.daysSinceLastVisit,
+                        'Average Days Between Visits': member.avgDaysBetweenVisits,
+                        'Potential for XanaPlus Upgrade': getUpgradePotential(member.totalAmount),
+                        'Upgrade Priority': getUpgradePriority(member),
+                        'Estimated Annual Value': formatCurrency(member.totalAmount * 12)
+                    }));
+                    fileName = 'non_xanaplus_registered_detailed_report.xlsx';
+                    break;
+                    
+                case 'comprehensive':
+                    // Combine all customer data
+                    const allData = [];
+                    
+                    // Add XanaPlus members
+                    processedData.xanaplusMembers.forEach((member, index) => {
+                        allData.push({
+                            'Customer Type': 'XanaPlus Member',
+                            'Rank': index + 1,
+                            'Customer Name': member.name,
+                            'Phone Number': member.phone,
+                            'Registration Date': member.registrationDateStr,
+                            'Total Purchases': member.totalPurchases,
+                            'Total Amount (KSh)': member.totalAmount,
+                            'Average Sale (KSh)': member.averageSale,
+                            'First Purchase Date': member.firstPurchaseDateStr,
+                            'Last Purchase Date': member.lastPurchaseDateStr,
+                            'Customer Lifetime (Days)': member.customerLifetime,
+                            'Average Days Between Visits': member.avgDaysBetweenVisits,
+                            'Days Since Last Visit': member.daysSinceLastVisit,
+                            'Customer Status': member.daysSinceLastVisit > 90 ? 'Inactive' : member.daysSinceLastVisit > 30 ? 'At Risk' : 'Active',
+                            'Customer Tier': getCustomerTier(member.totalAmount)
+                        });
+                    });
+                    
+                    // Add non-XanaPlus registered
+                    processedData.nonXanaplusRegistered.forEach((member, index) => {
+                        allData.push({
+                            'Customer Type': 'Registered (Non-XanaPlus)',
+                            'Rank': index + 1,
+                            'Customer Name': member.name,
+                            'Phone Number': 'N/A',
+                            'Registration Date': 'N/A',
+                            'Total Purchases': member.totalPurchases,
+                            'Total Amount (KSh)': member.totalAmount,
+                            'Average Sale (KSh)': member.averageSale,
+                            'First Purchase Date': member.firstPurchaseDateStr,
+                            'Last Purchase Date': member.lastPurchaseDateStr,
+                            'Customer Lifetime (Days)': member.customerLifetime,
+                            'Average Days Between Visits': member.avgDaysBetweenVisits,
+                            'Days Since Last Visit': member.daysSinceLastVisit,
+                            'Customer Status': member.daysSinceLastVisit > 90 ? 'Inactive' : member.daysSinceLastVisit > 30 ? 'At Risk' : 'Active',
+                            'Upgrade Potential': getUpgradePotential(member.totalAmount)
+                        });
+                    });
+                    
+                    // Add walk-in summary
+                    allData.push({
+                        'Customer Type': 'WALK-IN SUMMARY',
+                        'Rank': '',
+                        'Customer Name': `${processedData.walkinCustomers.length} transactions`,
+                        'Phone Number': '',
+                        'Registration Date': '',
+                        'Total Purchases': processedData.walkinCustomers.length,
+                        'Total Amount (KSh)': walkinTotal,
+                        'Average Sale (KSh)': processedData.walkinCustomers.length > 0 ? walkinTotal / processedData.walkinCustomers.length : 0,
+                        'First Purchase Date': '',
+                        'Last Purchase Date': '',
+                        'Customer Lifetime (Days)': '',
+                        'Average Days Between Visits': '',
+                        'Days Since Last Visit': '',
+                        'Customer Status': 'Walk-in',
+                        'Note': 'Individual walk-in transactions not tracked by customer'
+                    });
+                    
+                    data = allData;
+                    fileName = 'comprehensive_customer_analysis_report.xlsx';
+                    break;
+                    
+                case 'monthly':
+                    data = processedData.monthlyData.map(month => ({
+                        'Month': month.month,
+                        'XanaPlus Sales (KSh)': month.xanaplus,
+                        'Walk-in Sales (KSh)': month.walkin,
+                        'Non-XanaPlus Sales (KSh)': month.nonXanaplus,
+                        'Total Sales (KSh)': month.total,
+                        'XanaPlus %': month.xanaplusPercentage + '%',
+                        'Walk-in %': month.walkinPercentage + '%',
+                        'Non-XanaPlus %': month.nonXanaplusPercentage + '%',
+                        'Month-over-Month Growth': month.growth + '%',
+                        'Trend': month.trend
+                    }));
+                    
+                    // Add summary row
+                    const totalXanaplus = processedData.monthlyData.reduce((sum, m) => sum + m.xanaplus, 0);
+                    const totalWalkin = processedData.monthlyData.reduce((sum, m) => sum + m.walkin, 0);
+                    const totalNonXanaplus = processedData.monthlyData.reduce((sum, m) => sum + m.nonXanaplus, 0);
+                    const grandTotal = totalXanaplus + totalWalkin + totalNonXanaplus;
+                    
+                    data.push({
+                        'Month': 'TOTALS & AVERAGES',
+                        'XanaPlus Sales (KSh)': totalXanaplus,
+                        'Walk-in Sales (KSh)': totalWalkin,
+                        'Non-XanaPlus Sales (KSh)': totalNonXanaplus,
+                        'Total Sales (KSh)': grandTotal,
+                        'XanaPlus %': grandTotal > 0 ? ((totalXanaplus / grandTotal) * 100).toFixed(1) + '%' : '0%',
+                        'Walk-in %': grandTotal > 0 ? ((totalWalkin / grandTotal) * 100).toFixed(1) + '%' : '0%',
+                        'Non-XanaPlus %': grandTotal > 0 ? ((totalNonXanaplus / grandTotal) * 100).toFixed(1) + '%' : '0%',
+                        'Month-over-Month Growth': '',
+                        'Trend': ''
+                    });
+                    
+                    fileName = 'monthly_sales_analysis_report.xlsx';
+                    break;
+                    
+                case 'executive':
+                    data = executiveSummaryData;
+                    fileName = 'executive_summary_report.xlsx';
+                    break;
+            }
+            
+            // Create workbook with multiple sheets
+            const workbook = XLSX.utils.book_new();
+            
+            // Add main data sheet
+            const mainSheet = XLSX.utils.json_to_sheet(data);
+            XLSX.utils.book_append_sheet(workbook, mainSheet, type === 'executive' ? 'Executive Summary' : 'Data');
+            
+            // Add executive summary sheet (except for executive-only export)
+            if (type !== 'executive') {
+                const summarySheet = XLSX.utils.json_to_sheet(executiveSummaryData);
+                XLSX.utils.book_append_sheet(workbook, summarySheet, 'Executive Summary');
+            }
+            
+            // Generate Excel file
+            XLSX.writeFile(workbook, fileName);
+            
+            alert(`Report exported successfully as ${fileName}`);
+        }
+        
+        // Helper functions
+        function parseDate(dateStr) {
+            if (!dateStr) return null;
+            
+            // Try multiple date formats
+            const dateParts = dateStr.toString().split(' ')[0];
+            const formats = [
+                'M/d/yyyy',
+                'd/M/yyyy',
+                'yyyy-MM-dd',
+                'dd/MM/yyyy',
+                'MM/dd/yyyy'
+            ];
+            
+            for (const format of formats) {
+                try {
+                    const parts = dateParts.split(/[/-]/);
+                    if (parts.length === 3) {
+                        let month, day, year;
+                        
+                        if (format === 'M/d/yyyy' || format === 'MM/dd/yyyy') {
+                            month = parseInt(parts[0]) - 1;
+                            day = parseInt(parts[1]);
+                            year = parseInt(parts[2]);
+                        } else if (format === 'd/M/yyyy' || format === 'dd/MM/yyyy') {
+                            day = parseInt(parts[0]);
+                            month = parseInt(parts[1]) - 1;
+                            year = parseInt(parts[2]);
+                        } else if (format === 'yyyy-MM-dd') {
+                            year = parseInt(parts[0]);
+                            month = parseInt(parts[1]) - 1;
+                            day = parseInt(parts[2]);
+                        }
+                        
+                        // Handle 2-digit years
+                        if (year < 100) {
+                            year += 2000;
+                        }
+                        
+                        const date = new Date(year, month, day);
+                        if (!isNaN(date.getTime())) {
+                            return date;
+                        }
+                    }
+                } catch (e) {
+                    continue;
+                }
+            }
+            
+            // Try standard parsing as last resort
+            const date = new Date(dateStr);
+            return isNaN(date.getTime()) ? null : date;
+        }
+        
+        function formatDate(date) {
+            if (!date) return 'N/A';
+            return date.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+        
+        function formatCurrency(amount) {
+            if (isNaN(amount)) return 'KSh 0.00';
+            return `KSh ${amount.toLocaleString('en-KE', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            })}`;
+        }
+        
+        function getMonthYear(date) {
+            if (!date) return 'Unknown';
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const month = monthNames[date.getMonth()];
+            const year = date.getFullYear();
+            return `${month} ${year}`;
+        }
+        
+        function getTimeOfDay(dateStr) {
+            if (!dateStr || !dateStr.includes(':')) return 'Unknown';
+            
+            try {
+                const timePart = dateStr.split(' ')[1];
+                if (!timePart) return 'Unknown';
+                
+                const hour = parseInt(timePart.split(':')[0]);
+                if (hour >= 5 && hour < 12) return 'Morning';
+                if (hour >= 12 && hour < 17) return 'Afternoon';
+                if (hour >= 17 && hour < 21) return 'Evening';
+                return 'Night';
+            } catch (e) {
+                return 'Unknown';
+            }
+        }
+        
+        function getCustomerTier(amount) {
+            if (amount > 100000) return 'Platinum';
+            if (amount > 50000) return 'Gold';
+            if (amount > 10000) return 'Silver';
+            return 'Bronze';
+        }
+        
+        function getUpgradePotential(amount) {
+            if (amount > 50000) return 'High Priority';
+            if (amount > 20000) return 'Medium Priority';
+            if (amount > 5000) return 'Consider';
+            return 'Low Priority';
+        }
+        
+        function getUpgradePriority(member) {
+            if (member.totalAmount > 50000 && member.daysSinceLastVisit < 30) return 'Immediate - High Value Active';
+            if (member.totalAmount > 50000) return 'High - High Value';
+            if (member.totalAmount > 20000 && member.totalPurchases > 5) return 'Medium - Frequent Buyer';
+            if (member.totalAmount > 10000) return 'Medium - Good Value';
+            return 'Low - Monitor';
+        }
+        
+        // Initialize the app
+        function initApp() {
+            console.log('XanaPlus Sales Analytics Pro initialized');
+            // Hide validate button initially
+            document.getElementById('validate-btn').style.display = 'none';
+        }
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
